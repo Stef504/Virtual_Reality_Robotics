@@ -5,19 +5,11 @@ using RealisticStreetDropIns;
 public class IntersectionZone : MonoBehaviour
 {
     [Header("Intersection Rules")]
-    [Tooltip("How long (in seconds) the car stops at the intersection before turning/continuing.")]
+    [Tooltip("How long (in seconds) the object stops at the intersection before turning/continuing.")]
     public float stopDuration = 2.5f;
 
-    [Tooltip("Turn decision when reaching this zone.")]
-    public IntersectionAction turnAction = IntersectionAction.TurnRight;
-
-    [Tooltip("Radius (in meters) of the turning arc. Match this to your road lane width.")]
+    [Tooltip("Radius (in meters) of the turning arc.")]
     public float turnRadius = 4.5f;
-
-    [Tooltip("Check to override what happens when the post-turn distance is reached.")]
-    public bool overrideEndBehavior = true;
-    public RouteEndBehavior postTurnEndBehavior = RouteEndBehavior.Despawn;
-
 
     private void OnTriggerEnter(Collider other)
     {
@@ -31,12 +23,11 @@ public class IntersectionZone : MonoBehaviour
             IntersectionAction action = mover.preferredTurn;
             // LOG 2: Confirms StreetRouteMover was found and coroutine was called
             Debug.Log($"[CALLING STOP WAIT TURN] Calling mover on {mover.gameObject.name}");
+            
             mover.StartCoroutine(mover.StopWaitAndTurn(
                 stopDuration, 
-                turnAction, 
-                turnRadius,
-                postTurnDistance,
-                overrideEndBehavior ? postTurnEndBehavior : (RouteEndBehavior?)null
+                mover.preferredTurn, 
+                turnRadius
             ));
         }
     }

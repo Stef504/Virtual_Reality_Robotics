@@ -145,4 +145,12 @@ Moving cars that form traffic:
 - Before the origin was overwritten after the intersection because we started with a new heading angle and we still wanted to continue to drive straight. Now we saved the intial position to loop back to the start
 - Added all scenario's under the *02_UrbTraff*, where we can toggle between which scenario gets intiated. The code deactivates the other hierachies and only activates the one chosen.
 - For the pedestrians I had to modify the code so that the pedestrians cross the road, turn (with `IntersectionZone.cs`), and then after some meters it dissappears. 
-- fix positioning in street route mover
+- The user has the option to decide what happens after the path is finish, the can stop, reverse, spawn to start or completely despawn. 
+
+
+
+For the environment:
+- imported buildings but now i need to place them, need to place the people and do the street movement 
+- then i think im done
+- i need to add to the UI the marker, and the type of scene 
+- 

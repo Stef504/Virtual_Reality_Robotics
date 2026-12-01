@@ -4,6 +4,7 @@ using UnityEngine;
 namespace RealisticStreetDropIns
 {
     public enum IntersectionAction { ContinueStraight, TurnLeft, TurnRight }
+    public enum RouteEndBehavior { LoopToStart, Reverse, Stop, Despawn }
 
     /// <summary>Background-only route mover with intersection turning and stopping capabilities.</summary>
     [DisallowMultipleComponent]
@@ -22,7 +23,6 @@ namespace RealisticStreetDropIns
         [Min(0f)] public float initialDelay = 0f;
         [Tooltip("Turn the whole object to face movement direction.")]
         public bool turnToFaceDirection = true;
-        [Range(0f, 1080f)] public float turnSpeedDegrees = 540f;
 
         [Tooltip("Distance (meters) to drive straight INTO junction before banking into the curve.")]
         public float entryForwardDistance = 3f;
@@ -51,29 +51,31 @@ namespace RealisticStreetDropIns
 
         public IntersectionAction preferredTurn = IntersectionAction.TurnLeft;
 
-
-        void Start()
-        {
-            // Cache original scene placement
-            initialSpawnPosition = transform.position;
-            initialSpawnRotation = transform.rotation;
-            initialSpawnDistance = distance;
-
-            InitializeSegment(transform.position, transform.rotation, localDirection, distance);
-            delay = initialDelay;
-            initialized = true;
-        }
-
         void Awake()
         {
             // Cache original scene placement before any script toggling occurs
             initialSpawnPosition = transform.position;
             initialSpawnRotation = transform.rotation;
             initialSpawnDistance = distance;
+            initialEndBehavior = endBehavior;
+        }
+
+        void Start()
+        {
+            if (!initialized)
+            {
+                InitializeSegment(initialSpawnPosition, initialSpawnRotation, localDirection, initialSpawnDistance);
+                delay = initialDelay;
+                initialized = true;
+            }
         }
 
         void OnEnable()
         {
+
+            // Stop active routines from previous runs
+            StopAllCoroutines();
+
             // Resets vehicle position and state whenever the scenario parent is set to Active (true)
             transform.position = initialSpawnPosition;
             transform.rotation = initialSpawnRotation;
@@ -111,8 +113,7 @@ namespace RealisticStreetDropIns
 
         void Update()
         {
-    
-            if (!initialized || !isActiveAndEnabled || isStopped) return;
+            if (!initialized || !isActiveAndEnabled || isStopped || IsTurning) return;
             if (delay > 0f) { delay -= Time.deltaTime; CurrentSpeed = 0f; return; }
 
             float step = speed * Time.deltaTime;
@@ -156,10 +157,10 @@ namespace RealisticStreetDropIns
             transform.position = next;
             CurrentSpeed = sign * speed;
 
-            if (turnToFaceDirection && !loopToStart)
+            if (turnToFaceDirection && endBehavior != RouteEndBehavior.LoopToStart)
             {
-                Quaternion target = Quaternion.LookRotation(direction * sign, Vector3.up);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeedDegrees * Time.deltaTime);
+                transform.rotation = Quaternion.LookRotation(direction * sign, Vector3.up);
+                
             }
         }
 
