@@ -80,3 +80,22 @@ and whatever ros commands you need.
 
 Always use `Ctrl + C` to exit, so it brings you back to Docker root.
 
+# Installing Nav2 for Windows:
+
+```Bash
+# 1. Update package index
+sudo apt update
+
+# 2. Install Nav2 and bringup packages using the container's $ROS_DISTRO variable
+sudo apt install -y ros-$ROS_DISTRO-navigation2 ros-$ROS_DISTRO-nav2-bringup
+```
+
+Installing the `city_nav2` ROS2 package into Dcoker container
+
+Download the folder
+
+need to source ros because its not in the bashrc file:
+source /opt/ros/foxy/setup.bash
+
+
+ros2 launch city_nav2 city_nav2.launch.py
