@@ -32,7 +32,10 @@ namespace RealisticStreetDropIns
         private float progress, delay;
         private int sign = 1;
         private bool initialized;
+        
+        // Separate internal stopping from sensor pausing
         private bool isStopped = false;
+        private bool isSensorPaused = false;
 
         // Saved Scene Spawn References (For Loop To Start)
         private Vector3 initialSpawnPosition;
@@ -46,8 +49,8 @@ namespace RealisticStreetDropIns
         public float CurrentSpeed { get; private set; }
 
         // --- INTERSECTION & SENSOR CONTROLS ---
-        public void PauseVehicle() => isStopped = true;
-        public void ResumeVehicle() => isStopped = false;
+        public void PauseVehicle() => isSensorPaused = true;
+        public void ResumeVehicle() => isSensorPaused = false;
 
         public IntersectionAction preferredTurn = IntersectionAction.TurnLeft;
 
@@ -81,7 +84,8 @@ namespace RealisticStreetDropIns
             transform.rotation = initialSpawnRotation;
             IsTurning = false;
             isStopped = false;
-            
+            isSensorPaused = false;
+
             InitializeSegment(initialSpawnPosition, initialSpawnRotation, localDirection, initialSpawnDistance);
             delay = initialDelay;
             initialized = true;
@@ -93,6 +97,7 @@ namespace RealisticStreetDropIns
             StopAllCoroutines();
             IsTurning = false;
             isStopped = true;
+            isSensorPaused = false;
             CurrentSpeed = 0f;
         }
 
@@ -113,7 +118,7 @@ namespace RealisticStreetDropIns
 
         void Update()
         {
-            if (!initialized || !isActiveAndEnabled || isStopped || IsTurning) return;
+            if (!initialized || !isActiveAndEnabled || isStopped || isSensorPaused || IsTurning) return;
             if (delay > 0f) { delay -= Time.deltaTime; CurrentSpeed = 0f; return; }
 
             float step = speed * Time.deltaTime;
@@ -124,8 +129,16 @@ namespace RealisticStreetDropIns
                 switch (endBehavior)
                 {
                     case RouteEndBehavior.LoopToStart:
+                        StopAllCoroutines();
+                        IsTurning = false;
+                        isStopped = false;
+                        isSensorPaused = false;
+
+                        // Restore original end behavior and spawn transform
+                        endBehavior = initialEndBehavior;
                         transform.position = initialSpawnPosition;
                         transform.rotation = initialSpawnRotation;
+                        
                         InitializeSegment(initialSpawnPosition, initialSpawnRotation, localDirection, initialSpawnDistance);
                         return;
 
@@ -157,10 +170,9 @@ namespace RealisticStreetDropIns
             transform.position = next;
             CurrentSpeed = sign * speed;
 
-            if (turnToFaceDirection && endBehavior != RouteEndBehavior.LoopToStart)
+            if (turnToFaceDirection)
             {
                 transform.rotation = Quaternion.LookRotation(direction * sign, Vector3.up);
-                
             }
         }
 
@@ -178,7 +190,6 @@ namespace RealisticStreetDropIns
             if (IsTurning) yield break;
 
             IsTurning = true;
-            isStopped = true;
             CurrentSpeed = 0f;
 
             // 1. Wait at the intersection (Stop sign / Red light)
@@ -193,6 +204,13 @@ namespace RealisticStreetDropIns
                 float driven = 0f;
                 while (driven < entryForwardDistance)
                 {
+                    if (isSensorPaused)
+                    {
+                        CurrentSpeed = 0f;
+                        yield return null;
+                        continue;
+                    }
+                    
                     float step = speed * Time.deltaTime;
                     driven += step;
                     transform.position += transform.forward * step;
@@ -215,6 +233,14 @@ namespace RealisticStreetDropIns
 
                 while (Quaternion.Angle(transform.rotation, targetRotation) > 0.05f)
                 {
+                    // Pause movement and rotation if sensor detects a block
+                    if (isStopped)
+                    {
+                        CurrentSpeed = 0f;
+                        yield return null;
+                        continue;
+                    }
+
                     float dt = Time.deltaTime;
 
                     transform.position += transform.forward * speed * dt;

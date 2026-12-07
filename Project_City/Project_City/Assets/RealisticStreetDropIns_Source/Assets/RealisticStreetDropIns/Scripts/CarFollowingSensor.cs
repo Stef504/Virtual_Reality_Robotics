@@ -4,7 +4,7 @@ using RealisticStreetDropIns;
 namespace RealisticStreetDropIns
 {
     /// <summary>
-    /// Shoots a forward raycast from the vehicle bumper. 
+    /// Shoots a fan arc of forward raycasts from the vehicle bumper. 
     /// Pauses StreetRouteMover when a car is detected ahead.
     /// </summary>
     [RequireComponent(typeof(StreetRouteMover_Mod))]
@@ -19,6 +19,15 @@ namespace RealisticStreetDropIns
 
         [Tooltip("Distance forward from the car center to the front bumper.")]
         public float frontBumperOffset = 6.0f;
+
+        [Header("Arc Sensor Settings")]
+        [Tooltip("Number of raycast sensors in the arc.")]
+        [Range(1, 15)]
+        public int rayCount = 8;
+
+        [Tooltip("Total horizontal field of view angle for the sensor arc (in degrees).")]
+        [Range(5f, 210f)]
+        public float sensorFOV = 180f;
 
         [Tooltip("Layer mask assigned to vehicle colliders.")]
         public LayerMask vehicleLayers;
@@ -38,29 +47,54 @@ namespace RealisticStreetDropIns
 
         void Update()
         {
-            if (!mover) return;
+           if (!mover) return;
 
             Vector3 origin = transform.position 
                             + (Vector3.up * sensorHeight) 
                             + (transform.forward * frontBumperOffset);
-            Vector3 forward = transform.forward;
 
-            // 2. Perform Raycast 
-            bool hitSomething = Physics.Raycast(
-                origin, 
-                forward, 
-                out RaycastHit hit, 
-                followDistance, 
-                vehicleLayers, 
-                QueryTriggerInteraction.Collide
-            );
+            bool detectedCar = false;
+            float minHitDistance = followDistance;
 
-            // 3. Verify hit object is NOT part of this car's own object hierarchy
-            if (hitSomething && !hit.collider.transform.IsChildOf(transform))
+            float halfFOV = sensorFOV * 0.5f;
+            float angleStep = rayCount > 1 ? sensorFOV / (rayCount - 1) : 0f;
+
+            // Iterate across the arc from left (-halfFOV) to right (+halfFOV)
+            for (int i = 0; i < rayCount; i++)
             {
-                // Draw Red line in Scene View up to the hit point
-                Debug.DrawRay(origin, forward * hit.distance, Color.red, 0.1f);
+                float currentAngle = (rayCount == 1) ? 0f : -halfFOV + (i * angleStep);
+                Vector3 rayDirection = Quaternion.AngleAxis(currentAngle, Vector3.up) * transform.forward;
 
+                bool hitSomething = Physics.Raycast(
+                    origin, 
+                    rayDirection, 
+                    out RaycastHit hit, 
+                    followDistance, 
+                    vehicleLayers, 
+                    QueryTriggerInteraction.Collide
+                );
+
+                // Verify hit object is NOT part of this car's own object hierarchy
+                if (hitSomething && !hit.collider.transform.IsChildOf(transform))
+                {
+                    detectedCar = true;
+                    if (hit.distance < minHitDistance)
+                    {
+                        minHitDistance = hit.distance;
+                    }
+
+                    // Draw Red line in Scene View up to the hit point
+                    Debug.DrawRay(origin, rayDirection * hit.distance, Color.red, 0.1f);
+                }
+                else
+                {
+                    // Clear path: Draw Yellow line in Scene View
+                    Debug.DrawRay(origin, rayDirection * followDistance, Color.yellow, 0.1f);
+                }
+            }
+
+            if (detectedCar)
+            {
                 if (!isBlockedByCarAhead)
                 {
                     isBlockedByCarAhead = true;
@@ -69,9 +103,6 @@ namespace RealisticStreetDropIns
             }
             else
             {
-                // Clear path: Draw Yellow line in Scene View
-                Debug.DrawRay(origin, forward * followDistance, Color.yellow, 0.1f);
-
                 if (isBlockedByCarAhead)
                 {
                     isBlockedByCarAhead = false;
@@ -81,11 +112,22 @@ namespace RealisticStreetDropIns
         }
         void OnDrawGizmosSelected()
         {
-            // Visual green/red sensor debug line in Scene View
-            Vector3 origin = transform.position + (Vector3.up * sensorHeight);
+            // Visual green/red arc sensors in Scene View when selected
+            Vector3 origin = transform.position
+                            + (Vector3.up * sensorHeight)
+                            + (transform.forward * frontBumperOffset);
+
             Gizmos.color = isBlockedByCarAhead ? Color.red : Color.green;
-            Gizmos.DrawLine(origin, origin + (transform.forward * followDistance));
-            Gizmos.DrawWireSphere(origin + (transform.forward * followDistance), 0.15f);
+
+            float halfFOV = sensorFOV * 0.5f;
+            float angleStep = rayCount > 1 ? sensorFOV / (rayCount - 1) : 0f;
+
+            for (int i = 0; i < rayCount; i++)
+            {
+                float currentAngle = (rayCount == 1) ? 0f : -halfFOV + (i * angleStep);
+                Vector3 direction = Quaternion.AngleAxis(currentAngle, Vector3.up) * transform.forward;
+                Gizmos.DrawLine(origin, origin + (direction * followDistance));
+            }
         }
     }
 }
