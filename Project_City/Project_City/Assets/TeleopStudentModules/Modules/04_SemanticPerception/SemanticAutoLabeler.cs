@@ -9,6 +9,8 @@ namespace TeleopStudentModules
     //    Filler_/LM_/Projects/FFactory = building) or by building keywords
     //  * objects outside city_map: vehicles / pedestrians / buildings found by NAME keywords
     //    (or a known movement script), wherever they are in the Hierarchy
+    //  * folders of actors (e.g. Traffic_Scenario_1) are looked inside; ONE car whose parts are
+    //    named "car..." is labeled as a whole (parts close together = one object)
     //  * dynamic = the object REALLY MOVES: the centre of its visible meshes is tracked,
     //    so it also works for animated / root-motion characters, whatever script moves them
     //  * the scene is rescanned every few seconds, so objects added by other modules are labeled too
@@ -29,6 +31,10 @@ namespace TeleopStudentModules
         public string[] vehicleKeywords = { "car", "vehicle", "truck", "taxi", "van", "traffic", "spectralgt" };
         public string[] pedestrianKeywords = { "pedestrian", "person", "human", "walker", "oldman" };
         public string[] buildingKeywords = { "building", "house", "apartment", "tower", "skyscraper", "office", "shop", "filler_", "lm_" };
+
+        [Header("Folders of actors (looked inside, not labeled themselves)")]
+        public string[] groupKeywords = { "scenario", "group", "manager", "spawner", "system", "folder" };
+        [Min(1f)] public float groupSpread = 8f;          // actor children further apart than this = separate actors
 
         [Header("Dynamic detection")]
         public string[] movingScriptNames = { "StreetRouteMover", "WalkingPedestrian" };
@@ -127,7 +133,7 @@ namespace TeleopStudentModules
             string n = t.name.ToLowerInvariant();
             bool scripted = HasMovingScript(t.gameObject);
 
-            // a "folder" of cars/pedestrians (e.g. Traffic_Scenario_1) is not itself a car: look inside it
+            // a folder of cars/pedestrians is not itself an actor: look inside it instead
             if (HasRenderer(t) && !IsGroupOfActors(t))
             {
                 if (Contains(n, pedestrianKeywords))
@@ -144,16 +150,26 @@ namespace TeleopStudentModules
             foreach (Transform child in t) LabelObject(child);
         }
 
+        // Folder of cars/pedestrians (look inside) vs ONE car whose parts are named "car..." (label as a whole)
         bool IsGroupOfActors(Transform t)
         {
-            int actorChildren = 0;
+            if (Contains(t.name.ToLowerInvariant(), groupKeywords)) return true;   // e.g. Traffic_Scenario_1
+
+            List<Vector3> centers = new List<Vector3>();
             foreach (Transform c in t)
             {
                 string n = c.name.ToLowerInvariant();
-                if (HasMovingScript(c.gameObject) || Contains(n, vehicleKeywords) || Contains(n, pedestrianKeywords))
-                    actorChildren++;
+                if (!HasMovingScript(c.gameObject) && !Contains(n, vehicleKeywords) && !Contains(n, pedestrianKeywords)) continue;
+                Renderer r = c.GetComponentInChildren<Renderer>();
+                centers.Add(r ? r.bounds.center : c.position);
             }
-            return actorChildren >= 2;
+            if (centers.Count < 2) return false;
+
+            // actor children far apart = a folder of separate actors; close together = parts of one car
+            for (int i = 0; i < centers.Count; i++)
+                for (int j = i + 1; j < centers.Count; j++)
+                    if (Vector3.Distance(centers[i], centers[j]) > groupSpread) return true;
+            return false;
         }
 
         void AddActor(Transform t, SemanticCategory c, string kind, bool startsDynamic)

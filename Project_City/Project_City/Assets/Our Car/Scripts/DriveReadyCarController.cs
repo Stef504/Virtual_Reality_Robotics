@@ -22,6 +22,12 @@ namespace DriveReadyCoupe
         [Range(0, 40)] public float frontWheelSteerAngle = 28f;
         [Min(0.01f)] public float wheelRadius = 0.368f;
 
+        [Header("External (autonomous) control")]
+        public bool externalControl;
+        [Range(-1, 1)] public float externalThrottle;
+        [Range(-1, 1)] public float externalSteer;
+        public bool externalBrake;
+
         [Header("Automatically wired by the prefab builder")]
         public Transform[] steerPivots = new Transform[2];
         public Transform[] spinPivots = new Transform[4];
@@ -44,11 +50,20 @@ namespace DriveReadyCoupe
 
         private void Update()
         {
-            throttleInput = (Held(KeyCode.W) || Held(KeyCode.UpArrow) ? 1f : 0f)
-                          - (Held(KeyCode.S) || Held(KeyCode.DownArrow) ? 1f : 0f);
-            steerInput = (Held(KeyCode.D) || Held(KeyCode.RightArrow) ? 1f : 0f)
-                       - (Held(KeyCode.A) || Held(KeyCode.LeftArrow) ? 1f : 0f);
-            brakeInput = Held(KeyCode.Space);
+            if (externalControl)
+            {
+                throttleInput = externalThrottle;
+                steerInput = externalSteer;
+                brakeInput = externalBrake;
+            }
+            else
+            {
+                throttleInput = (Held(KeyCode.W) || Held(KeyCode.UpArrow) ? 1f : 0f)
+                              - (Held(KeyCode.S) || Held(KeyCode.DownArrow) ? 1f : 0f);
+                steerInput = (Held(KeyCode.D) || Held(KeyCode.RightArrow) ? 1f : 0f)
+                           - (Held(KeyCode.A) || Held(KeyCode.LeftArrow) ? 1f : 0f);
+                brakeInput = Held(KeyCode.Space);
+            }
             if (Pressed(KeyCode.R)) ResetCar();
 
             displayedSteer = Mathf.MoveTowards(displayedSteer,
