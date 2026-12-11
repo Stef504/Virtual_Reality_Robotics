@@ -90,12 +90,40 @@ sudo apt update
 sudo apt install -y ros-$ROS_DISTRO-navigation2 ros-$ROS_DISTRO-nav2-bringup
 ```
 
-Installing the `city_nav2` ROS2 package into Dcoker container
+# Changed to Jazzy for the project
 
-Download the folder
+**Folder Location:**
 
-need to source ros because its not in the bashrc file:
-source /opt/ros/foxy/setup.bash
+Docker File:
+*Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_docker\Dockerfile*
 
+Package Folders:
+Where we need to add the *city_nav2* package
+*Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_packages*
 
+**Execution:**
+Open Powershell inside *Unity-Robotics-Hub\tutorials\ros_unity_integration*, and run the following command:
+
+```bash
+docker build -t jazzy -f ros2_docker/Dockerfile .
+
+```
+This is run once as it builds a permenant jazzy image on hard drive. Only re-run the command if you ever change the *Dockerfile*
+
+Starting the container:
+```bash
+docker run -it --rm -p 10000:10000 jazzy /bin/bash
+
+```
+
+Launching custom package:
+```bash
 ros2 launch city_nav2 city_nav2.launch.py
+
+```
+
+Then ensure to start the *TCP Server Endpoint*. In the docker terminal run the following command: 
+
+```bash
+ros2 run ros_tcp_endpoint default_server_endpoint --ros-args -p ROS_IP:=0.0.0.0 
+```
