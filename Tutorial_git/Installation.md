@@ -26,7 +26,7 @@ Go to the folder where you cloned the git, and type the following commands:
  docker run -it --rm -p 10000:10000 foxy /bin/bash
 
 ```
-
+The --rm removes the build/ install/ and log/ files. 
 The 
 ```bash
 /home/dev_ws# 
@@ -96,6 +96,7 @@ sudo apt install -y ros-$ROS_DISTRO-navigation2 ros-$ROS_DISTRO-nav2-bringup
 
 Docker File:
 *Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_docker\Dockerfile*
+This DockerFile has been altered to Jazzy and can be located within another repository. 
 
 Package Folders:
 Where we need to add the *city_nav2* package
@@ -112,14 +113,26 @@ This is run once as it builds a permenant jazzy image on hard drive. Only re-run
 
 Starting the container:
 ```bash
-docker run -it --rm -p 10000:10000 jazzy /bin/bash
+docker run -it -p 10000:10000 --name ros_nav ` -v "path\to\Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_packages\city_nav2:/home/dev_ws/src/city_nav2" `
+  jazzy /bin/bash
 
 ```
+This ensures that the added packages gets mounted on the docker and updates with any changes to the package. For furture addition of packages you can group a package folder and just remount according to that folder. 
 
-Launching custom package:
 ```bash
-ros2 launch city_nav2 city_nav2.launch.py
+docker run -it -p 10000:10000 --name ros_nav `
+  -v "C:\...\ros2_packages\my_packages:/home/dev_ws/src/my_packages" `
+  jazzy /bin/bash
+```
 
+Afterwards you can start the docker with this command:
+```bash
+docker start -ai ros_nav
+```
+
+And to connect to the docker:
+```bash
+docker exec -it ros_nav bash
 ```
 
 Then ensure to start the *TCP Server Endpoint*. In the docker terminal run the following command: 
