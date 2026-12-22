@@ -1,7 +1,7 @@
 image: city_map.png
 mode: trinary
 resolution: 0.25
-origin: [-52.6, -389.5, 0.0]
+origin: [1.9, -306, 0.0]
 negate: 0
 occupied_thresh: 0.65
 free_thresh: 0.25

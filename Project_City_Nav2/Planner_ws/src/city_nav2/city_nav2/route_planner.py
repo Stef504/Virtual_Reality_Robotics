@@ -47,7 +47,10 @@ class RoutePlanner(Node):
             pose.header.frame_id = frame
             pose.pose.position.x = p.pose.position.x
             pose.pose.position.y = p.pose.position.y
-            pose.pose.orientation.w = 1.0  # goal heading is chosen by the planner
+            # replaced for the actual Unity heading, which is used for the first waypoint only. 
+            # The planner chooses the heading for the rest of the waypoints.
+            pose.pose.orientation = p.pose.orientation
+            #pose.pose.orientation.w = 1.0  # goal heading is chosen by the planner
             waypoints.append(pose)
         # The start keeps the actual car heading sent by Unity.
         waypoints[0].pose.orientation = msg.poses[0].pose.orientation
