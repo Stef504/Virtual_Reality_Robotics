@@ -90,13 +90,13 @@ sudo apt update
 sudo apt install -y ros-$ROS_DISTRO-navigation2 ros-$ROS_DISTRO-nav2-bringup
 ```
 
-# Changed to Jazzy for the project
+# Changed to Lyrical for the project
 
 **Folder Location:**
 
 Docker File:
 *Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_docker\Dockerfile*
-This DockerFile has been altered to Jazzy and can be located within another repository. 
+This DockerFile has been altered to Lyrical and can be located within another repository. 
 
 Package Folders:
 Where we need to add the *city_nav2* package
@@ -106,15 +106,15 @@ Where we need to add the *city_nav2* package
 Open Powershell inside *Unity-Robotics-Hub\tutorials\ros_unity_integration*, and run the following command:
 
 ```bash
-docker build -t jazzy -f ros2_docker/Dockerfile .
+docker build -t lyrical -f ros2_docker/Dockerfile .
 
 ```
-This is run once as it builds a permenant jazzy image on hard drive. Only re-run the command if you ever change the *Dockerfile*
+This is run once as it builds a permenant Lyrical image on hard drive. Only re-run the command if you ever change the *Dockerfile*
 
 Starting the container:
 ```bash
 docker run -it -p 10000:10000 --name ros_nav ` -v "path\to\Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_packages\city_nav2:/home/dev_ws/src/city_nav2" `
-  jazzy /bin/bash
+  lyrical /bin/bash
 
 ```
 This ensures that the added packages gets mounted on the docker and updates with any changes to the package. For furture addition of packages you can group a package folder and just remount according to that folder. 
@@ -122,7 +122,7 @@ This ensures that the added packages gets mounted on the docker and updates with
 ```bash
 docker run -it -p 10000:10000 --name ros_nav `
   -v "C:\...\ros2_packages\my_packages:/home/dev_ws/src/my_packages" `
-  jazzy /bin/bash
+  lyrical /bin/bash
 ```
 
 Afterwards you can start the docker with this command:
