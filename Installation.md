@@ -96,7 +96,7 @@ sudo apt install -y ros-$ROS_DISTRO-navigation2 ros-$ROS_DISTRO-nav2-bringup
 
 Docker File:
 *Unity-Robotics-Hub\tutorials\ros_unity_integration\ros2_docker\Dockerfile*
-This DockerFile has been altered to Lyrical and can be located within another repository. 
+This DockerFile has been altered to Lyrical and can be located within this repository. 
 
 Package Folders:
 Where we need to add the *city_nav2* package
