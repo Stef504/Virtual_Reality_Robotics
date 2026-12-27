@@ -16,6 +16,11 @@ public class IntersectionZone : MonoBehaviour
     [Tooltip("If enabled, the autonomous pilot car also waits stopDuration even when the box is empty.")]
     public bool applyStopDurationToPilot = true;
 
+    [Header("Filtering")]
+    [Tooltip("Layers that obey the FIFO queue.")]
+    public LayerMask vehicleLayers;
+
+    private bool IsOnVehicleLayer(GameObject obj) => (vehicleLayers.value & (1 << obj.layer)) != 0;
     private sealed class TrackedVehicle
     {
         public GameObject root;
@@ -89,6 +94,18 @@ public class IntersectionZone : MonoBehaviour
         if (trackedVehicles.TryGetValue(root, out TrackedVehicle existing))
         {
             existing.colliderCount++;
+            return;
+        }
+
+        // Pedestrians (not on the Vehicle layer):
+        // run stop & turn immediately, but skip the FIFO queue and lock.
+        if (mover && !IsOnVehicleLayer(other.gameObject) && !IsOnVehicleLayer(root))
+        {
+            mover.StartCoroutine(mover.StopWaitAndTurn(
+                stopDuration,
+                mover.preferredTurn,
+                turnRadius
+            ));
             return;
         }
 

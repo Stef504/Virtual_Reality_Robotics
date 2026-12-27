@@ -1243,7 +1243,7 @@ Transform:
   m_GameObject: {fileID: 70307426}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -187.66, y: 0.7400055, z: 6.61}
+  m_LocalPosition: {x: -186.59, y: 0.7400055, z: 6.61}
   m_LocalScale: {x: 1, y: 1, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1264,6 +1264,9 @@ MonoBehaviour:
   stopDuration: 0.3
   turnRadius: 1
   applyStopDurationToPilot: 1
+  vehicleLayers:
+    serializedVersion: 2
+    m_Bits: 1
 --- !u!65 &70307429
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1283,7 +1286,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 9, y: 10, z: 7}
+  m_Size: {x: 2.23, y: 10, z: 7}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &72103882
 GameObject:
@@ -3527,6 +3530,9 @@ MonoBehaviour:
   stopDuration: 2.5
   turnRadius: 4.5
   applyStopDurationToPilot: 1
+  vehicleLayers:
+    serializedVersion: 2
+    m_Bits: 256
 --- !u!65 &209671048
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7561,6 +7567,9 @@ MonoBehaviour:
   stopDuration: 2.5
   turnRadius: 4.5
   applyStopDurationToPilot: 1
+  vehicleLayers:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!4 &492415567 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 798b85ea933a9914587eabf9d64010d2, type: 3}
@@ -8827,7 +8836,7 @@ Transform:
   m_GameObject: {fileID: 547458755}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -189.48, y: 0.7400055, z: -13.33}
+  m_LocalPosition: {x: -185.88, y: 0.7400055, z: -13.33}
   m_LocalScale: {x: 1, y: 1, z: 0.3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -8848,6 +8857,9 @@ MonoBehaviour:
   stopDuration: 0.3
   turnRadius: 1
   applyStopDurationToPilot: 1
+  vehicleLayers:
+    serializedVersion: 2
+    m_Bits: 0
 --- !u!65 &547458758
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8867,7 +8879,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 9, y: 10, z: 7}
+  m_Size: {x: 2.16, y: 10, z: 7}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &565849741
 GameObject:
@@ -19185,7 +19197,7 @@ Transform:
   m_GameObject: {fileID: 1040212147}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -177.5, y: 0.74, z: -2.84}
+  m_LocalPosition: {x: -177.58, y: -0.01, z: -2.84}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -19227,6 +19239,9 @@ MonoBehaviour:
   stopDuration: 2.5
   turnRadius: 4.5
   applyStopDurationToPilot: 1
+  vehicleLayers:
+    serializedVersion: 2
+    m_Bits: 256
 --- !u!1 &1040648293
 GameObject:
   m_ObjectHideFlags: 0
@@ -30951,6 +30966,10 @@ PrefabInstance:
     - target: {fileID: 3735825387195608981, guid: 32b88b13ffbfc5a479286843c7ff0372, type: 3}
       propertyPath: m_Colors.m_NormalColor.r
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5220551055035850546, guid: 32b88b13ffbfc5a479286843c7ff0372, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -14.0000305
       objectReference: {fileID: 0}
     - target: {fileID: 5932485305322272454, guid: 32b88b13ffbfc5a479286843c7ff0372, type: 3}
       propertyPath: m_AnchoredPosition.x
