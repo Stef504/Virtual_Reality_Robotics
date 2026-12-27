@@ -18,6 +18,12 @@ colcon build
 ```  
 It is only necessary to build the entire folder the first time you run the project because of the _ROS TCP Endpoint_ folder, which allows the project to connect with ROS. Stderr output is not harmful.
 
+3b) Lane costs: after exporting a new map, copy it into `Planner_ws/src/city_nav2/maps` and regenerate the lane cost map (the cost function is the `lane_costmap_generator` section of `config/nav2_params.yaml`):
+```
+cd Planner_ws/src/city_nav2
+python3 tools/make_lane_costmap.py
+```
+
 4) After the commands above, it is only necessary to build city_nav2 if there are modifications on either the map or any folder files, such as the launch file. Use the following commands:
 ```
 colcon build --symlink-install --packages-select city_nav2

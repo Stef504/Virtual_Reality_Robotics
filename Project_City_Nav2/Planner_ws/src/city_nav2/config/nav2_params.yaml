@@ -13,10 +13,22 @@ global_costmap:
       resolution: 0.25
       footprint: "[[3.05, 1.25], [3.05, -1.25], [-3.05, -1.25], [-3.05, 1.25]]"
       track_unknown_space: false
-      plugins: ["static_layer", "inflation_layer"]
+      # These two are costmap-wide (shared by all the StaticLayers), not per layer: keep the gray levels of
+      # the lane map as costs, and let a layer only raise (never lower) the cost of a cell.
+      trinary_costmap: false
+      use_maximum: true
+      plugins: ["static_layer", "lane_layer", "inflation_layer"]
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: true
+      # Lane costs (maps/lane_cost.png, generated from the section lane_costmap_generator below):
+      # cheap in the lanes, expensive on the lane boundaries and on the center line, so that the path
+      # follows a lane instead of cutting across the road. The values are real costs (not trinary).
+      lane_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_topic: lane_map
+        map_subscribe_transient_local: true
+        subscribe_to_updates: false
       # Smac with a non-circular footprint needs a radius >= the circumscribed radius (about 3.3 m).
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -28,6 +40,29 @@ global_costmap:
 map_server:
   ros__parameters:
     introspection_mode: "disabled"
+
+# Second map_server: serves the lane cost map on /lane_map (read by lane_layer).
+lane_map_server:
+  ros__parameters:
+    topic_name: "lane_map"
+    introspection_mode: "disabled"
+
+# Cost function of the lanes. Only used by tools/make_lane_costmap.py: after changing a value run
+#   python3 tools/make_lane_costmap.py
+# and rebuild the package. Cost 0..100 (100 = lethal), converted by the costmap to 0..254.
+# Lateral position t = distance from the road center line, lane half-width h = road_width / 4,
+# u = |t - h| / h  (0 = lane center, 1 = lane boundary).  cost(u) = center + (boundary - center) * u^exponent
+lane_costmap_generator:
+  ros__parameters:
+    source_map: "maps/city_map.yaml"
+    output_map: "maps/lane_cost.yaml"
+    max_road_width: 16.0        # m; free areas wider than this in both directions are intersections (no lane cost)
+    lane_center_cost: 0.0
+    lane_boundary_cost: 40.0
+    boundary_exponent: 2.0
+    divider_cost: 80.0          # painted center line, within +- divider_width / 2
+    divider_width: 1.0
+    max_cost: 90.0
 
 # The name "GridBased" is the one expected by the route_planner node.
 planner_server:

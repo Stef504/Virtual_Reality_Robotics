@@ -20,6 +20,9 @@ def generate_launch_description():
             'map', default_value=os.path.join(share, 'maps', 'city_map.yaml'),
             description='Map exported from Unity (Tools > Student1 > Export Nav2 Map)'),
         DeclareLaunchArgument(
+            'lane_map', default_value=os.path.join(share, 'maps', 'lane_cost.yaml'),
+            description='Lane cost map (python3 tools/make_lane_costmap.py)'),
+        DeclareLaunchArgument(
             'params_file', default_value=os.path.join(share, 'config', 'nav2_params.yaml')),
         DeclareLaunchArgument(
             'start_endpoint', default_value='true',
@@ -49,6 +52,13 @@ def generate_launch_description():
             parameters=[params, sim_time, {'yaml_filename': LaunchConfiguration('map')}],
         ),
         Node(
+            package='nav2_map_server',
+            executable='map_server',
+            name='lane_map_server',
+            output='screen',
+            parameters=[params, sim_time, {'yaml_filename': LaunchConfiguration('lane_map')}],
+        ),
+        Node(
             package='nav2_planner',
             executable='planner_server',
             name='planner_server',
@@ -60,7 +70,7 @@ def generate_launch_description():
             executable='lifecycle_manager',
             name='lifecycle_manager_planning',
             output='screen',
-            parameters=[sim_time, {'autostart': True, 'node_names': ['map_server', 'planner_server']}],
+            parameters=[sim_time, {'autostart': True, 'node_names': ['map_server', 'lane_map_server', 'planner_server']}],
         ),
         Node(
             package='city_nav2',
