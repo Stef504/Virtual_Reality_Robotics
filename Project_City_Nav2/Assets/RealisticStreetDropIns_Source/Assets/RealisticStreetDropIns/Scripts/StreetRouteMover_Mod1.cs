@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using System;
 
 namespace RealisticStreetDropIns
 {
@@ -48,6 +49,9 @@ namespace RealisticStreetDropIns
         public bool IsTurning { get; private set; } = false;
         public float CurrentSpeed { get; private set; }
 
+        /// <summary>Raised when the vehicle resets (LoopToStart) or is disabled, so triggers can release locks safely.</summary>
+        public event Action<StreetRouteMover_Mod> OnStateReset;
+
         // --- INTERSECTION & SENSOR CONTROLS ---
         public void PauseVehicle() => isSensorPaused = true;
         public void ResumeVehicle() => isSensorPaused = false;
@@ -94,6 +98,7 @@ namespace RealisticStreetDropIns
         void OnDisable()
         {
             // Cleanly stops all turning coroutines when the scenario parent is set to Active (false)
+            OnStateReset?.Invoke(this);
             StopAllCoroutines();
             IsTurning = false;
             isStopped = true;
@@ -129,6 +134,7 @@ namespace RealisticStreetDropIns
                 switch (endBehavior)
                 {
                     case RouteEndBehavior.LoopToStart:
+                        OnStateReset?.Invoke(this);
                         StopAllCoroutines();
                         IsTurning = false;
                         isStopped = false;
@@ -184,7 +190,8 @@ namespace RealisticStreetDropIns
             IntersectionAction action,
             float turnRadius,
             float newSegmentDistance = 0f,
-            RouteEndBehavior? newEndBehavior = null
+            RouteEndBehavior? newEndBehavior = null,
+            Func<bool> canProceed = null
             )
         {
             if (IsTurning) yield break;
@@ -198,6 +205,12 @@ namespace RealisticStreetDropIns
                 yield return new WaitForSeconds(stopDuration);
             }
 
+            // 1b. Hold at the stop line until this vehicle is cleared by IntersectionZone
+            if (canProceed != null)
+            {
+                yield return new WaitUntil(canProceed);
+            }
+            
             // 2. Drive straight forward into the intersection center before turning
             if (entryForwardDistance > 0f)
             {

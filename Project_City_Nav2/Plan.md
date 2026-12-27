@@ -26,73 +26,6 @@
 - Packages each labeled object's name, world position, and movement status (manuallyMarkedMoving) into dst.objects.   
 - This supplies the list of dynamic/static obstacles displayed in SemanticPerceptionModule. 
 
-
-
-                                 ┌──────────────────────────────────────────┐
-                                 │                UNITY SIM                 │
-                                 └────────────────────┬─────────────────────┘
-                                                      │
-                       ┌──────────────────────────────┴──────────────────────────────┐
-                       ▼                                                             ▼
-         [ SceneTeleopDataSource ]                                     [ Camera / Video Feeds ]
-         (Physics Raycasting)                                             │
-                       │                                                             ▼
-                       ├──────────────────────────────┐                [ Computer Vision (CV) ]
-                       │                              │                (YOLO / OpenCV Model)
-                       ▼                              ▼                              │
-         [ Obstacle ROS Publisher ]     [ TeleopStudentContext ] ◄───────────────────┘
-         (Publishes /scan to ROS 2)     (Populates UI Modules)
-                       │                              │
-                       ▼                              ▼
-          ┌─────────────────────────┐   ┌───────────────────────────┐
-          │     ROS 2 SYSTEM        │   │    UNITY UI FRONTEND      │
-          │                         │   │                           │
-          │  1. Costmap Layer       │   │ • Obstacle Awareness Bar  │
-          │  2. Nav2 Global Planner │   │ • Semantic Object Labels  │
-          │  3. Nav2 Local Controller│  │ • Front/Rear Camera View  │
-          └────────────┬────────────┘   └───────────────────────────┘
-                       │
-                       ▼ (/cmd_vel)
-         [ Unity Nav2 Subscriber ]
-         (Drives StreetRouteMover / Car Controller)
-
-
----
-
-
-                           ┌──────────────────────────────────────────┐
-                           │          UNITY SIMULATION SCENE          │
-                           └────────────────────┬─────────────────────┘
-                                                │
-         ┌──────────────────────────────────────┼──────────────────────────────────────┐
-         ▼                                      ▼                                      ▼
-[ SceneTeleopDataSource ]              [ Front & Rear Cameras ]               [ Vehicle Control ]
-(Physics Raycasts)                              │                             (Obstacle Controller)
-         │                                      │                                      ▲
-         ▼                                      ▼                                      │
-[ ROS 2 /scan Publisher ]            [ Computer Vision Model ]                         │
-(Publishes scan arrays)              (Automatic Labeling)                              │
-         │                                      │                                      │
-         ├──────────────────────────────┐       ▼                                      │
-         │                              │  Writes to context.Current.objects           │
-         ▼                              │       │                                      │
-┌─────────────────┐                     │       ▼                                      │
-│ ROS 2 SYSTEM    │                     │  [ SemanticPerceptionModule ]                │
-│                 │                     │  (UI Object Name List Panel)                 │
-│ /scan Topic     │                     │                                              │
-└────────┬────────┘                     ▼                                              │
-         │                   [ ObstacleAwarenessModule ]                               │
-         │                   (UI Proximity Warning Bars)                               │
-         │                                                                             │
-         ├─────────────────────────────────────────────────────────────────────────────┘
-         │ (Actual Controller: Subscribes to /scan to drive avoidance logic)
-         │
-         ▼
-┌─────────────────────────────────────────────────────────────┐
-│ TRIAL / TESTING PHASE                                       │
-│ Publish /cmd_vel commands to test vehicle control scripts   │
-└─────────────────────────────────────────────────────────────┘
-
 ---
 
 ### Integration Logic:
@@ -107,13 +40,7 @@ Student 3 -> Obstacle awareness module (uses raycasting to detect obstacles on t
 Student 4 -> Semantic perception module (labels objects and places it within a map) -> assigns labels, enable /disable semantic visualization ayer -> since we all kinda use CV library i assume that, the information gathered (from us) will be linked to the "ObservedObject" names into context.Current.objects so we need to make sure we link it to yours.
 
 
-### Student 1
-- creating a pose publisher since the spatial map already contains it might as well be the one to publish it. This is taken from the sceneTeleopDataSources. With this remember that Unity frame and Ros frames are different Unity Coordinate Space (X Right, Y Up, Z Forward) to ROS Coordinate Space (X Forward, Y Left, Z Up)
-    - Using  `geometry_msgs/msg/PoseStamped.msg` which is a compact form of : `std_msgs/msg/Header header`, and `geometry_msgs/msg/Pose pose`. This was the reference coordinate frame and timestamp are sent together. To retrieve the most up to date coordinate frame. 
-    - We read from what the sceneTeleopDataSources produces, hence the names
-    - Let the user decide topic name 
-    - FrameID has to be map because of the way nav2 works, and it uses a global mapping
-
+### Student 2
 
 - I can also alter my ui, add bounding boxes on the top, still use the marker to track its position (locally of course)
 
@@ -121,9 +48,9 @@ Student 4 -> Semantic perception module (labels objects and places it within a m
 - alter the paths taken by the padestrians and other vehicles (i.e changing the router mover script or the street motion animator).
   - Lets set the scene:
   - PARKING SCENE: going from a certain point until the car is parked. ✅
-  - Walking Padestrian: Walking across the road, loop
-  - More Buildings, moving cars, pedestrians.
-  - Moving cars that form traffic
+  - Walking Padestrian: Walking across the road, loop ✅
+  - More Buildings, moving cars, pedestrians. ✅
+  - Moving cars that form traffic ✅
 
 When adding new models to a scene:
 - Scale mismatch, axis orientation, physics and raycast interference (make sure raycast masks handle it cleanly)
@@ -146,7 +73,11 @@ Moving cars that form traffic:
 - Added all scenario's under the *02_UrbTraff*, where we can toggle between which scenario gets intiated. The code deactivates the other hierachies and only activates the one chosen.
 - For the pedestrians I had to modify the code so that the pedestrians cross the road, turn (with `IntersectionZone.cs`), and then after some meters it dissappears. 
 - The user has the option to decide what happens after the path is finish, the can stop, reverse, spawn to start or completely despawn. 
-
+- FCFS traffic rule: 
+  - Enters and stops: On OnTriggerEnter, the vehicle gets queued with a ticket and immediately calls StopWaitAndTurn, halting (CurrentSpeed = 0f).   
+  - Holds the key until exit: The first vehicle in line receives the key immediately, sits for its stopDuration (2.5s), drives straight for entryForwardDistance, and curves through its 90° arc using turnRadius (4.5m). No other queued vehicle can move past the WaitUntil gate until that active vehicle's last collider leaves the BoxCollider (or resets/disables inside it).   
+  - One timing detail to know: A waiting second car starts its 2.5s timer as soon as it arrives, not after the first car leaves. So if Car B waits behind Car A for 4 seconds, Car B has already served its 2.5s stop and pulls out immediately the moment Car A clears the box (much like a real four-way stop).
+  - Turn exit timing: The key is only passed on OnTriggerExit, so the intersection stays locked for the entire time the active vehicle is physically inside the trigger volume.
 
 
 For the environment:
