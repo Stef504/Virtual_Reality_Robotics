@@ -18,9 +18,9 @@ public class IntersectionZone : MonoBehaviour
 
     [Header("Filtering")]
     [Tooltip("Layers that obey the FIFO queue.")]
-    public LayerMask vehicleLayers;
+    public LayerMask LayerType;
 
-    private bool IsOnVehicleLayer(GameObject obj) => (vehicleLayers.value & (1 << obj.layer)) != 0;
+    private bool IsOnVehicleLayer(GameObject obj) => (LayerType.value & (1 << obj.layer)) != 0;
     private sealed class TrackedVehicle
     {
         public GameObject root;

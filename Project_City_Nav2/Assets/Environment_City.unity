@@ -1264,9 +1264,9 @@ MonoBehaviour:
   stopDuration: 0.3
   turnRadius: 1
   applyStopDurationToPilot: 1
-  vehicleLayers:
+  LayerType:
     serializedVersion: 2
-    m_Bits: 1
+    m_Bits: 0
 --- !u!65 &70307429
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3530,7 +3530,7 @@ MonoBehaviour:
   stopDuration: 2.5
   turnRadius: 4.5
   applyStopDurationToPilot: 1
-  vehicleLayers:
+  LayerType:
     serializedVersion: 2
     m_Bits: 256
 --- !u!65 &209671048
@@ -5592,7 +5592,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2830961190826671948, guid: 5324b7d557dfac3488a9b6cc450003f9, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 68.5
+      value: 74.2
       objectReference: {fileID: 0}
     - target: {fileID: 2830961190826671948, guid: 5324b7d557dfac3488a9b6cc450003f9, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5600,7 +5600,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2830961190826671948, guid: 5324b7d557dfac3488a9b6cc450003f9, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 122.4
+      value: 117.07
       objectReference: {fileID: 0}
     - target: {fileID: 2830961190826671948, guid: 5324b7d557dfac3488a9b6cc450003f9, type: 3}
       propertyPath: m_LocalRotation.w
@@ -7567,7 +7567,7 @@ MonoBehaviour:
   stopDuration: 2.5
   turnRadius: 4.5
   applyStopDurationToPilot: 1
-  vehicleLayers:
+  LayerType:
     serializedVersion: 2
     m_Bits: 0
 --- !u!4 &492415567 stripped
@@ -8857,7 +8857,7 @@ MonoBehaviour:
   stopDuration: 0.3
   turnRadius: 1
   applyStopDurationToPilot: 1
-  vehicleLayers:
+  LayerType:
     serializedVersion: 2
     m_Bits: 0
 --- !u!65 &547458758
@@ -19239,7 +19239,7 @@ MonoBehaviour:
   stopDuration: 2.5
   turnRadius: 4.5
   applyStopDurationToPilot: 1
-  vehicleLayers:
+  LayerType:
     serializedVersion: 2
     m_Bits: 256
 --- !u!1 &1040648293
