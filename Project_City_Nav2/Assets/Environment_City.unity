@@ -1263,6 +1263,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stopDuration: 0.3
   turnRadius: 1
+  applyStopDurationToPilot: 1
 --- !u!65 &70307429
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3525,6 +3526,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stopDuration: 2.5
   turnRadius: 4.5
+  applyStopDurationToPilot: 1
 --- !u!65 &209671048
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7558,6 +7560,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stopDuration: 2.5
   turnRadius: 4.5
+  applyStopDurationToPilot: 1
 --- !u!4 &492415567 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 798b85ea933a9914587eabf9d64010d2, type: 3}
@@ -8844,6 +8847,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stopDuration: 0.3
   turnRadius: 1
+  applyStopDurationToPilot: 1
 --- !u!65 &547458758
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -10890,7 +10894,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.36480933, g: 0.9764706, b: 0.070588246, a: 1}
+  m_Color: {r: 0.21960786, g: 0.36862746, b: 0.52156866, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -14644,7 +14648,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0.17016894, b: 0.043396115, a: 1}
+  m_Color: {r: 0.21960784, g: 0.52156866, b: 0.52156866, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -19222,6 +19226,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stopDuration: 2.5
   turnRadius: 4.5
+  applyStopDurationToPilot: 1
 --- !u!1 &1040648293
 GameObject:
   m_ObjectHideFlags: 0
@@ -28857,7 +28862,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.047594666, g: 1, b: 0, a: 1}
+  m_Color: {r: 0.21960786, g: 0.36862746, b: 0.52156866, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
