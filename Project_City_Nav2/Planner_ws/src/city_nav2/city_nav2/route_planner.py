@@ -1,3 +1,5 @@
+import math
+
 import rclpy
 from nav2_msgs.action import ComputePathToPose
 from nav_msgs.msg import Path
@@ -5,6 +7,25 @@ from geometry_msgs.msg import PoseStamped
 from rclpy.action import ActionClient
 from rclpy.node import Node
 from std_msgs.msg import String
+
+
+# The end of a leg is the start of the next one, but a pose accepted as a goal can be refused as a start
+# ("Start occupied"): the heading it ends with is not always one the planner accepts at that point (this
+# happens near walls, and with the lane footprint of nav2_params.yaml). In that case the next leg is tried
+# again with the start heading turned by these angles (degrees).
+START_HEADING_RETRIES = [0.0, -10.0, 10.0, -20.0, 20.0, -30.0, 30.0, -45.0, 45.0]
+
+
+def turned(pose, degrees):
+    """Copy of a PoseStamped with its heading turned by the given angle."""
+    out = PoseStamped()
+    out.header = pose.header
+    out.pose.position = pose.pose.position
+    q = pose.pose.orientation
+    yaw = 2.0 * math.atan2(q.z, q.w) + math.radians(degrees)
+    out.pose.orientation.z = math.sin(yaw / 2.0)
+    out.pose.orientation.w = math.cos(yaw / 2.0)
+    return out
 
 
 class RoutePlanner(Node):
@@ -59,16 +80,16 @@ class RoutePlanner(Node):
         self.publish_status('PLANNING')
         self.plan_leg(waypoints, 1, waypoints[0], Path(), self.generation)
 
-    def plan_leg(self, waypoints, index, start, plan, generation):
+    def plan_leg(self, waypoints, index, start, plan, generation, attempt=0):
         goal = ComputePathToPose.Goal()
-        goal.start = start
+        goal.start = turned(start, START_HEADING_RETRIES[attempt])
         goal.goal = waypoints[index]
         goal.planner_id = 'GridBased'
         goal.use_start = True
         self.client.send_goal_async(goal).add_done_callback(
-            lambda f: self.on_accepted(f, waypoints, index, plan, generation))
+            lambda f: self.on_accepted(f, waypoints, index, start, plan, generation, attempt))
 
-    def on_accepted(self, future, waypoints, index, plan, generation):
+    def on_accepted(self, future, waypoints, index, start, plan, generation, attempt):
         if generation != self.generation:
             return
         handle = future.result()
@@ -76,12 +97,17 @@ class RoutePlanner(Node):
             self.publish_status('FAILED: goal rejected')
             return
         handle.get_result_async().add_done_callback(
-            lambda f: self.on_result(f, waypoints, index, plan, generation))
+            lambda f: self.on_result(f, waypoints, index, start, plan, generation, attempt))
 
-    def on_result(self, future, waypoints, index, plan, generation):
+    def on_result(self, future, waypoints, index, start, plan, generation, attempt):
         if generation != self.generation:
             return
         result = future.result().result
+        # Only the chained starts are retried: the first one is the real car pose and must be respected.
+        if (result.error_code == ComputePathToPose.Result.START_OCCUPIED and index > 1
+                and attempt + 1 < len(START_HEADING_RETRIES)):
+            self.plan_leg(waypoints, index, start, plan, generation, attempt + 1)
+            return
         if result.error_code != 0 or not result.path.poses:
             reason = result.error_msg or 'code %d' % result.error_code
             self.publish_status('FAILED: waypoint %d: %s' % (index, reason))

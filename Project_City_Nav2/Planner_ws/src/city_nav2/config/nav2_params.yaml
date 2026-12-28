@@ -1,6 +1,13 @@
 # Nav2 global planner only (no controller): Unity follows the computed path.
 # Footprint: car collider 1.66 x 4.05 m with scale 1.5 -> about 2.5 x 6.1 m, pivot at the center.
 # If you change the car scale or size, update "footprint".
+# LANE: the footprint has a thin "feeler" on the RIGHT side of the car (the point [0.0, -5.0]: 5 m to the right of
+# the center). If the feeler touches a wall the pose is in collision, so the car can only be in the LEFT lane of
+# its own direction of travel: it works the same in both directions. 5 m = the right lane starts about 2 m to the right of
+# the center line (road 14 m wide). Shorter feeler = the right lane is allowed closer to the center line;
+# longer feeler = right turns from the left lane fail. The feeler length is also the circumscribed radius, so
+# inflation_radius must be >= 5 m (and cost_scaling_factor high enough for the cost at that radius to be 0,
+# otherwise Smac skips the footprint check). To get the RIGHT lane instead, mirror the sign: [0.0, 5.0] on the left.
 # Minimum turning radius of the car: about 3.5 m at 5 m/s and 6 m at 8 m/s -> conservative minimum_turning_radius.
 
 global_costmap:
@@ -11,7 +18,7 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_link
       resolution: 0.25
-      footprint: "[[3.05, 1.25], [3.05, -1.25], [-3.05, -1.25], [-3.05, 1.25]]"
+      footprint: "[[3.05, -1.25], [0.15, -1.25], [0.0, -5.0], [-0.15, -1.25], [-3.05, -1.25], [-3.05, 1.25], [3.05, 1.25]]"
       track_unknown_space: false
       # These two are costmap-wide (shared by all the StaticLayers), not per layer: keep the gray levels of
       # the lane map as costs, and let a layer only raise (never lower) the cost of a cell.
@@ -29,11 +36,11 @@ global_costmap:
         map_topic: lane_map
         map_subscribe_transient_local: true
         subscribe_to_updates: false
-      # Smac with a non-circular footprint needs a radius >= the circumscribed radius (about 3.3 m).
+      # Smac with a non-circular footprint needs a radius >= the circumscribed radius (the 5 m feeler, see top).
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 2.0
-        inflation_radius: 3.4
+        cost_scaling_factor: 4.0
+        inflation_radius: 5.1
       always_send_full_costmap: true
       introspection_mode: "disabled"
 
